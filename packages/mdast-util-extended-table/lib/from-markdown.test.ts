@@ -898,3 +898,19 @@ test('regression: more than 2 colspanWithRight is not working', () => {
   const result = compile(md, { colspanWithEmpty: true });
   expect(result).toEqual(mdast);
 });
+
+test('rowspan under a short row spans the omitted empty cell', () => {
+  const result = compile('| a | b | c |\n|---|---|---|\n| 1 |\n| 2 | 3 | ^ |\n');
+  expect(result).toMatchObject({
+    children: [{ children: [{}, { children: [{}, {}, { rowspan: 2, children: [] }] }, {}] }],
+  });
+});
+
+test('rowspan without a cell above stays literal', () => {
+  const result = compile('| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 | ^ |\n');
+  expect(result).toMatchObject({
+    children: [
+      { children: [{}, {}, { children: [{}, {}, { children: [{ type: 'text', value: '^' }] }] }] },
+    ],
+  });
+});

@@ -82,7 +82,7 @@ export const extendedTableFromMarkdown = (options?: extendedTableFromMarkdownOpt
             break;
 
           case mdastTypes.tableCellRowspan: {
-            if (i <= 1) {
+            if (i <= 1 || j >= table.children[i - 1].children.length) {
               marker2text(cell);
               break;
             }
@@ -118,7 +118,7 @@ export const extendedTableFromMarkdown = (options?: extendedTableFromMarkdownOpt
       // create empty cell node
       if (node.align) {
         for (const row of node.children) {
-          for (let i = 0; i < node.align.length - row.children.length; i++) {
+          while (row.children.length < node.align.length) {
             row.children.push(makeCell());
           }
         }

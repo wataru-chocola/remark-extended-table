@@ -28,12 +28,17 @@ export const extendedTableToMarkdown = (options?: extendedTableToMarkdownOptions
 
       let j = 0;
       while (j < row.children.length) {
-        const cell = node.children[i].children[j];
+        j += 1 + expandColspan(node, row.children[j], i, j);
+      }
+    }
 
-        const offsetCol = expandColspan(node, cell, i, j);
-        expandRowspan(node, cell, i, j);
-
-        j += 1 + offsetCol;
+    // Expand every row to physical columns before inserting rowspans into later rows.
+    for (let i = 1; i < node.children.length; i++) {
+      const row = node.children[i];
+      for (let j = 0; j < row.children.length; j++) {
+        const cell = row.children[j];
+        // Colspan markers precede their cell, so start at its leftmost column.
+        expandRowspan(node, cell, i, j - ((cell.colspan ?? 1) - 1));
       }
     }
     return gfmTableToMarkdown(options).handlers!.table!(node, parent, context, safeOptions);
