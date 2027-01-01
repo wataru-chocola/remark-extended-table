@@ -30,7 +30,7 @@
     "oxlint": "1.86.0",
     "oxlint-tsgolint": "7.0.2009",
     "rimraf": "6.1.6",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "vite": "7.3.8",
     "vitest": "4.1.11"
   }
