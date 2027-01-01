@@ -226,3 +226,40 @@ test('rowspan after a colspan in the next row', () => {
   };
   expect(compile(table)).toContain('| > | 4 | ^ | 5 |');
 });
+
+test('rowspan over 3 rows with another rowspan starting on its left', () => {
+  const cell = (value: string) => ({ type: 'tableCell', children: [{ type: 'text', value }] });
+  const table = {
+    type: 'table',
+    align: [null, null, null, null],
+    children: [
+      { type: 'tableRow', children: ['a', 'b', 'c', 'd'].map(cell) },
+      {
+        type: 'tableRow',
+        children: [cell('1'), cell('2'), { ...cell('3'), rowspan: 3 }, cell('4')],
+      },
+      { type: 'tableRow', children: [{ ...cell('5'), rowspan: 2 }, cell('6'), cell('7')] },
+      { type: 'tableRow', children: [cell('8'), cell('9')] },
+    ],
+  };
+  const result = compile(table);
+  expect(result).toContain('| 5 | 6 | ^ | 7 |');
+  expect(result).toContain('| ^ | 8 | ^ | 9 |');
+});
+
+test('input tree is not modified', () => {
+  const cell = (value: string) => ({ type: 'tableCell', children: [{ type: 'text', value }] });
+  const table = {
+    type: 'table',
+    align: [null, null, null],
+    children: [
+      { type: 'tableRow', children: ['a', 'b', 'c'].map(cell) },
+      { type: 'tableRow', children: [{ ...cell('1'), colspan: 2, rowspan: 3 }, cell('2')] },
+      { type: 'tableRow', children: [cell('3')] },
+      { type: 'tableRow', children: [cell('4')] },
+    ],
+  };
+  const original = structuredClone(table);
+  compile(table);
+  expect(table).toEqual(original);
+});

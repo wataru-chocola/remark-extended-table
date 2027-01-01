@@ -13,16 +13,23 @@ function makeColspanCellNode(): TableCell {
   };
 }
 
-function makeRowspanCellNode(): TableCell {
+function makeRowspanCellNode(rowspan: number): TableCell {
   return {
     type: 'tableCell',
+    rowspan,
     // @ts-ignore
     children: [{ type: 'tableCellRowspan', children: [] as string[] }],
   };
 }
 
 export const extendedTableToMarkdown = (options?: extendedTableToMarkdownOptions) => {
-  const tableHandler: Handle = (node: Table, parent, context, safeOptions) => {
+  const tableHandler: Handle = (originalNode: Table, parent, context, safeOptions) => {
+    // Markers are inserted into copied rows so that the caller's tree stays reusable.
+    const node: Table = {
+      ...originalNode,
+      children: originalNode.children.map((row) => ({ ...row, children: [...row.children] })),
+    };
+
     for (let i = 1; i < node.children.length; i++) {
       const row = node.children[i];
 
@@ -60,11 +67,11 @@ export const extendedTableToMarkdown = (options?: extendedTableToMarkdownOptions
     if (cell.rowspan == null || cell.rowspan <= 1) {
       return;
     }
-    for (let k = 0; k < cell.rowspan - 1; k++) {
-      const targetRow = table.children[i + k + 1];
-      for (let l = 0; l < (cell.colspan ? cell.colspan : 1); l++) {
-        targetRow.children.splice(j + l, 0, makeRowspanCellNode());
-      }
+    // Rows further down may still lack markers on the left, so fill only the next row
+    // and let its markers carry the remaining span.
+    const targetRow = table.children[i + 1];
+    for (let l = 0; l < (cell.colspan ? cell.colspan : 1); l++) {
+      targetRow.children.splice(j + l, 0, makeRowspanCellNode(cell.rowspan - 1));
     }
   }
 
