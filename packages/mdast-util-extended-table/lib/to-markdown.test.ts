@@ -209,3 +209,20 @@ test('escape unsafe', () => {
   const result = compile(mdast);
   expect(result).toEqual(md);
 });
+
+test('rowspan after a colspan in the next row', () => {
+  const cell = (value: string) => ({ type: 'tableCell', children: [{ type: 'text', value }] });
+  const table = {
+    type: 'table',
+    align: [null, null, null, null],
+    children: [
+      { type: 'tableRow', children: ['a', 'b', 'c', 'd'].map(cell) },
+      {
+        type: 'tableRow',
+        children: [{ ...cell('1'), colspan: 2 }, { ...cell('2'), rowspan: 2 }, cell('3')],
+      },
+      { type: 'tableRow', children: [{ ...cell('4'), colspan: 2 }, cell('5')] },
+    ],
+  };
+  expect(compile(table)).toContain('| > | 4 | ^ | 5 |');
+});
